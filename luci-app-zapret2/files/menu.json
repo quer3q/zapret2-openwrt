@@ -1,0 +1,12 @@
+{
+	"admin/services/zapret2": {
+		"title": "Zapret2",
+		"action": {
+			"type": "view",
+			"path": "zapret2"
+		},
+		"depends": {
+			"acl": [ "luci-app-zapret2" ]
+		}
+	}
+}

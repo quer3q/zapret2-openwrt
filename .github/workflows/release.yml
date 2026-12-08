@@ -12,8 +12,15 @@ permissions:
   contents: read
 
 env:
-  # OpenWrt package arches; each needs a row in build.sh's case.
-  ARCHES: aarch64_generic x86_64
+  # OpenWrt package arches; each needs a row in build.sh's case. The common router and PC
+  # arches only; build.sh's case says which others upstream's binaries would run on.
+  ARCHES: >-
+    aarch64_cortex-a53 aarch64_cortex-a72 aarch64_cortex-a76 aarch64_generic
+    arm_cortex-a7_neon-vfpv4 arm_cortex-a9_vfpv3-d16 arm_cortex-a15_neon-vfpv4
+    mips_24kc mipsel_24kc x86_64
+  # The arches with a stock openwrt/rootfs image, where the packages get an install test.
+  # mips_24kc has an image, but binfmt (setup-qemu-action) has no 32-bit mips emulator.
+  TEST_ARCHES: aarch64_generic arm_cortex-a9_vfpv3-d16 arm_cortex-a15_neon-vfpv4 x86_64
   # The OpenWrt release whose stock rootfs installs the packages as a smoke test.
   OPENWRT: 25.12.5
   ALPINE: alpine:3.24
@@ -109,7 +116,7 @@ jobs:
     needs: check
     if: needs.check.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     env:
       VERSION: ${{ needs.check.outputs.version }}
     steps:
@@ -132,14 +139,17 @@ jobs:
           public=$(printf '%s\n' "$APK_PUBLIC_KEY" | openssl pkey -pubin -pubout) && [ -n "$public" ] \
             || { echo "::error::APK_PUBLIC_KEY is not a public key PEM"; exit 1; }
           [ "$signing" = "$public" ] || { echo "::error::APK_PUBLIC_KEY does not match APK_SIGNING_KEY"; exit 1; }
-      # Nothing is compiled: build.sh repacks upstream's prebuilt static nfqws2 with apk-tools 3.
+      # Nothing is compiled: build.sh repacks upstream's prebuilt static nfqws2 with apk-tools 3,
+      # and luci-app-zapret2 (noarch) is the page's files as they are.
       - name: Build the packages
         run: |
           for arch in $ARCHES; do
             docker run --rm -v "$PWD:/w" -w /w "$ALPINE" sh build.sh "$arch" dist
             [ -f "dist/zapret2-$VERSION-$arch.apk" ] || { echo "::error::expected dist/zapret2-$VERSION-$arch.apk"; exit 1; }
           done
-          [ "$(ls dist | wc -l)" = "$(echo $ARCHES | wc -w)" ] || { echo "::error::unexpected files in dist"; ls dist; exit 1; }
+          docker run --rm -v "$PWD:/w" -w /w "$ALPINE" sh luci-app-zapret2/build.sh dist
+          [ -f "dist/luci-app-zapret2-$VERSION-noarch.apk" ] || { echo "::error::expected dist/luci-app-zapret2-$VERSION-noarch.apk"; exit 1; }
+          [ "$(ls dist | wc -l)" -eq "$(($(echo $ARCHES | wc -w) + 1))" ] || { echo "::error::unexpected files in dist"; ls dist; exit 1; }
       # Release assets are flat, so each arch gets its own index. The published one names
       # this release's .apk by absolute URL: a router holding a cached index still fetches
       # it after a newer release takes over releases/latest. test-<arch>.adb is the same
@@ -156,29 +166,33 @@ jobs:
             spec="\${name}-\${version}-\${arch}.apk"
             url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
             for arch in $ARCHES; do
+              set -- "zapret2-$VERSION-$arch.apk" "luci-app-zapret2-$VERSION-noarch.apk"
               apk mkndx --allow-untrusted --sign-key /tmp/key.pem --pkgname-spec "$url/$spec" \
-                --output "packages-$arch.adb" zapret2-*-"$arch".apk
+                --output "packages-$arch.adb" "$@"
               apk mkndx --allow-untrusted --sign-key /tmp/key.pem --pkgname-spec "$spec" \
-                --output "test-$arch.adb" zapret2-*-"$arch".apk
+                --output "test-$arch.adb" "$@"
               apk verify --keys-dir /tmp/keys "packages-$arch.adb" "test-$arch.adb"
             done
             cp /tmp/keys/zapret2.pem .
           '
       - uses: docker/setup-qemu-action@v3
-      # A stock OpenWrt rootfs per arch: install from the signed index with only the published
-      # key, then run nfqws2. The container can't load nftables.
+      # A stock OpenWrt rootfs per arch: install both packages from the signed index with only
+      # the published key, then run nfqws2 and compile the page's rpcd plugin. The container
+      # can't load nftables.
       - name: Install on OpenWrt
         run: |
-          for arch in $ARCHES; do
+          for arch in $TEST_ARCHES; do
             docker run --rm -e arch="$arch" -v "$PWD/dist:/dist:ro" "openwrt/rootfs:$arch-v$OPENWRT" sh -euc '
               mkdir -p /var/lock
               cp /dist/zapret2.pem /etc/apk/keys/
               echo "/dist/test-$(cat /etc/apk/arch).adb" > /etc/apk/repositories.d/customfeeds.list
               apk update
-              apk add zapret2
+              apk add zapret2 luci-app-zapret2
               /opt/zapret2/nfq2/nfqws2 --version
               grep -q "procd_set_param respawn" /etc/init.d/zapret2
               ls /etc/rc.d/S*zapret2
+              ucode -c -o /tmp/zapret2.ucc /usr/share/rpcd/ucode/zapret2.uc
+              timeout 5 true
             '
           done
           sudo rm -f dist/test-*.adb
@@ -209,17 +223,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          for f in zapret2.pem $(for a in $ARCHES; do echo "zapret2-$VERSION-$a.apk packages-$a.adb"; done); do
+          for f in zapret2.pem "luci-app-zapret2-$VERSION-noarch.apk" $(for a in $ARCHES; do echo "zapret2-$VERSION-$a.apk packages-$a.adb"; done); do
             [ -f "dist/$f" ] || { echo "::error::dist/$f missing"; exit 1; }
           done
           (cd dist && sha256sum -- * > SHA256SUMS)
           fp=$(sha256sum < dist/zapret2.pem | cut -d' ' -f1)
+          up=${VERSION%-r*}
           {
-            echo "OpenWrt package and signed apk feed. See README.md for installation."
+            echo "zapret2 $up for OpenWrt 25.12 and newer, as a signed apk feed. The release has two packages: \`zapret2\`, and \`luci-app-zapret2\` with a LuCI page under Services > Zapret2. Install steps are in the [README](https://github.com/$GH_REPO#install)."
             echo
-            echo "zapret2.pem SHA-256 (file bytes): $fp"
+            echo "SHA-256 of \`zapret2.pem\`: \`$fp\`"
             echo
-            echo "Upstream: https://github.com/bol-van/zapret2/releases/tag/v${VERSION%-r*}"
+            echo "Upstream release: https://github.com/bol-van/zapret2/releases/tag/v$up"
           } > notes.md
           # Latest is the feed: a re-run of an older failed release must not take it back.
           if ! latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2> err); then

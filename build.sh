@@ -9,15 +9,20 @@
 set -eu
 
 PKG_VERSION=1.0.8
-PKG_RELEASE=1
+PKG_RELEASE=2
 PKG_HASH=b3bda750758816f3d31147cdda3226321e5caf8d8ec7e23ae06c5ea96db4e43b
 
 arch=$1
 out=$2
-# OpenWrt arch -> upstream binaries/<dir>.
-# ponytail: only the arches CI builds; add a row and a matrix arch together.
+# OpenWrt arch -> upstream binaries/<dir>. Only the arches CI builds. Upstream's binaries would
+# also run on ARMv6+ arm, mipsel, mips64 (MIPS III), i386, powerpc_464fp and riscv64; not on
+# ARMv5 (linux-arm needs ARMv6), e500 (no FPU) or powerpc64 (no 32-bit compat). Check with
+# `qemu-<arch> -cpu <cpu> nfqws2 --version` before adding one.
 case $arch in
 	aarch64_*) bin=linux-arm64 ;;
+	arm_cortex-*) bin=linux-arm ;;
+	mips_24kc) bin=linux-mips ;;
+	mipsel_24kc) bin=linux-mipsel ;;
 	x86_64) bin=linux-x86_64 ;;
 	*) echo "zapret2: no upstream binary dir for $arch" >&2; exit 1 ;;
 esac

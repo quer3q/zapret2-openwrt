@@ -1,0 +1,108 @@
+/* zapret2 LuCI page: light, or dark when LuCI's html[data-darkmode] says so; themes without the flag follow the browser. */
+.zapret2-ui { --bg: #eef3fb; --surface: #fafcff; --surface-2: #e4ebf6; --line: #c9d4e5; --ink: #0e1626; --ink-2: #2e3a4f; --muted: #4f5b70; --accent: #1c56c4; --accent-soft: #d4e2fb; --focus: #1f5fd8; --danger: #ac3031; --danger-bg: #ffe4e1; --warn: #8a5600; --ok: #246e3a; --ok-bg: #dcf2df; --syn-key: #1c56c4; --syn-str: #246e3a; --syn-num: #8a5600; --syn-sec: #6a3fc6; --syn-com: #4f586c; color-scheme: light; }
+html[data-darkmode="true"] .zapret2-ui { --bg: #0a0f1a; --surface: #111827; --surface-2: #1a2232; --line: #2c3647; --ink: #e8edf5; --ink-2: #c3cbd8; --muted: #95a0b2; --accent: #6ea8ff; --accent-soft: #0f2a52; --focus: #8dbcff; --danger: #ed756e; --danger-bg: #3f1917; --warn: #f0ba59; --ok: #76cf8a; --ok-bg: #122d19; --syn-key: #8dbcff; --syn-str: #76cf8a; --syn-num: #f0ba59; --syn-sec: #c9b4ff; --syn-com: #929db0; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-darkmode]) .zapret2-ui { --bg: #0a0f1a; --surface: #111827; --surface-2: #1a2232; --line: #2c3647; --ink: #e8edf5; --ink-2: #c3cbd8; --muted: #95a0b2; --accent: #6ea8ff; --accent-soft: #0f2a52; --focus: #8dbcff; --danger: #ed756e; --danger-bg: #3f1917; --warn: #f0ba59; --ok: #76cf8a; --ok-bg: #122d19; --syn-key: #8dbcff; --syn-str: #76cf8a; --syn-num: #f0ba59; --syn-sec: #c9b4ff; --syn-com: #929db0; color-scheme: dark; }
+}
+
+.zapret2-ui {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --radius-sm: 6px; --radius: 10px; --radius-lg: 16px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --dur: 180ms;
+  --control: var(--surface); --control-hover: var(--surface-2);
+  display: flow-root; box-sizing: border-box; margin: var(--space-4) 0; padding: var(--space-5) var(--space-5) var(--space-1); border-radius: var(--radius-lg);
+  background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font-sans); text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.zapret2-ui *, .zapret2-ui *::before, .zapret2-ui *::after { box-sizing: border-box; }
+.zapret2-ui :focus { outline: none; }
+.zapret2-ui :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.zapret2-ui [hidden] { display: none !important; }
+.zapret2-ui a { color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+.zapret2-ui a:hover { color: var(--accent); }
+.zapret2-ui h3, .zapret2-ui p, .zapret2-ui dl, .zapret2-ui dd, .zapret2-ui pre { margin: 0; padding: 0; border: 0; }
+.zapret2-ui code { font-family: var(--font-mono); font-size: 0.93em; background: none; color: inherit; padding: 0; }
+.zapret2-ui .muted { color: var(--muted); }
+.zapret2-ui .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* buttons: filled, no border; inside a group the fill steps up */
+.zapret2-ui .group { --control: var(--surface-2); --control-hover: var(--line); }
+.zapret2-ui button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: 36px; min-height: 0; margin: 0; padding: 0 var(--space-4); border-radius: var(--radius);
+  border: 1px solid transparent; background: var(--control); color: var(--ink); box-shadow: none; text-shadow: none;
+  font: 500 1em/1 var(--font-sans); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+.zapret2-ui button:hover { background: var(--control-hover); color: var(--ink); }
+.zapret2-ui button:active { transform: translateY(1px); }
+.zapret2-ui button.primary { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.zapret2-ui button.danger { background: var(--danger-bg); color: var(--danger); }
+.zapret2-ui button.primary:hover, .zapret2-ui button.danger:hover { opacity: 0.85; }
+.zapret2-ui button:disabled { background: var(--surface-2); color: var(--muted); cursor: not-allowed; transform: none; opacity: 1; }
+.zapret2-ui button[aria-busy="true"] { cursor: progress; }
+.zapret2-ui .btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.zapret2-ui .group { margin: 0 0 var(--space-5); padding: 0 var(--space-5); border-radius: var(--radius-lg); background: var(--surface); }
+.zapret2-ui .group > h3 { margin: 0 calc(-1 * var(--space-5)); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface-2); color: var(--accent); text-align: center; font: 600 1em/1.3 var(--font-sans); }
+
+/* status: stat blocks split by inset separators */
+.zapret2-ui .status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-5); padding: var(--space-4) 0; }
+.zapret2-ui .stats { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: var(--space-3); }
+.zapret2-ui .stats > div { display: grid; align-content: start; gap: 2px; padding: 0 var(--space-5); }
+.zapret2-ui .stats > div:first-child { padding-left: 0; align-content: center; }
+.zapret2-ui .stats > div + div { border-left: 1px solid var(--line); }
+.zapret2-ui .stats dt { font-size: 0.93em; color: var(--muted); font-weight: 500; }
+.zapret2-ui .stats dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.zapret2-ui .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 var(--space-3); border-radius: var(--radius-sm); font-weight: 600; background: var(--ok-bg); color: var(--ok); }
+.zapret2-ui .pill.off { background: var(--danger-bg); color: var(--danger); }
+.zapret2-ui .pill.wait { background: var(--surface-2); color: var(--muted); }
+
+/* config editor: highlighted text under a transparent textarea, both in one grid cell, so they scroll together */
+.zapret2-ui .ed-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4) 0 var(--space-3); }
+.zapret2-ui .ed-head p { color: var(--muted); }
+.zapret2-ui .editor { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--muted); border-radius: var(--radius); background: var(--surface-2); font: 400 13.5px/1.6 var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; }
+.zapret2-ui .gutter { padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); border-right: 1px solid var(--line); color: var(--muted); text-align: right; user-select: none; white-space: pre; font: inherit; background: none; }
+.zapret2-ui .code { display: grid; grid-template-columns: minmax(100%, max-content); overflow-x: auto; min-width: 0; }
+.zapret2-ui .code > pre, .zapret2-ui .code > textarea { grid-area: 1 / 1; margin: 0; padding: var(--space-3) var(--space-4); border: 0; border-radius: 0; font: inherit; letter-spacing: 0; tab-size: 4; white-space: pre; overflow: hidden; background: none; box-shadow: none; }
+.zapret2-ui .code > pre { pointer-events: none; color: var(--ink); }
+.zapret2-ui .code > textarea { display: block; width: 100%; height: 100%; min-height: 0; max-width: none; resize: none; color: transparent; caret-color: var(--ink); -webkit-text-fill-color: transparent; }
+.zapret2-ui .code > textarea:focus-visible { outline-offset: -2px; }
+.zapret2-ui .code > textarea::selection { background: var(--accent-soft); }
+.zapret2-ui .t-com { color: var(--syn-com); }
+.zapret2-ui .t-sec { color: var(--syn-sec); font-weight: 600; }
+.zapret2-ui .t-key { color: var(--syn-key); }
+.zapret2-ui .t-str { color: var(--syn-str); }
+.zapret2-ui .t-num { color: var(--syn-num); }
+.zapret2-ui .t-err { text-decoration: underline wavy var(--danger); }
+.zapret2-ui .ed-foot { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4) 0 var(--space-5); }
+.zapret2-ui .msgs { flex: 1 1 20em; min-width: 0; padding-top: var(--space-2); }
+.zapret2-ui .msg { color: var(--muted); }
+.zapret2-ui .msg.bad { color: var(--danger); }
+.zapret2-ui pre.why { margin-top: var(--space-2); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger); font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.zapret2-ui .msg.good { color: var(--ok); }
+.zapret2-ui .msg.dirty { color: var(--warn); }
+
+@media (max-width: 60em) {
+  .zapret2-ui { padding: var(--space-4) var(--space-4) var(--space-1); }
+  .zapret2-ui .group { padding: 0 var(--space-4); }
+  .zapret2-ui .group > h3 { margin: 0 calc(-1 * var(--space-4)); }
+  .zapret2-ui .stats > div { padding: 0 var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zapret2-ui *, .zapret2-ui *::before, .zapret2-ui *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* packets: sent and replies per protocol, from the nft queue rule counters */
+.zapret2-ui .note { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--surface-2); color: var(--ink-2); }
+.zapret2-ui .pk { padding: var(--space-3) 0 var(--space-5); }
+.zapret2-ui .pk table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.zapret2-ui .pk th, .zapret2-ui .pk td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); text-align: right; vertical-align: top; background: none; }
+.zapret2-ui .pk th:first-child { padding-left: 0; text-align: left; }
+.zapret2-ui .pk thead th { border-top: 0; color: var(--muted); font-weight: 500; }
+.zapret2-ui .pk tbody th { font-weight: 600; }
+.zapret2-ui .pk td { font-weight: 600; }
+.zapret2-ui .pk small { display: block; color: var(--muted); font-size: 0.93em; font-weight: 400; white-space: nowrap; }
+.zapret2-ui .pk p { padding-top: var(--space-3); color: var(--muted); }

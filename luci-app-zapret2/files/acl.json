@@ -1,0 +1,15 @@
+{
+	"luci-app-zapret2": {
+		"description": "Grant access to zapret2",
+		"read": {
+			"ubus": {
+				"zapret2": [ "status" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"zapret2": [ "config", "service", "save" ]
+			}
+		}
+	}
+}
