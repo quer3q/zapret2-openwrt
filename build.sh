@@ -8,9 +8,9 @@
 #   docker run --rm -v "$PWD:/w" -w /w alpine:3.24 sh build.sh aarch64_generic dist
 set -eu
 
-PKG_VERSION=1.0.8
-PKG_RELEASE=2
-PKG_HASH=b3bda750758816f3d31147cdda3226321e5caf8d8ec7e23ae06c5ea96db4e43b
+PKG_VERSION=1.0.9
+PKG_RELEASE=1
+PKG_HASH=7a4e11eba9ba0927581db591b5055e56bbca8376f43e7bd2b6a9fa696b753be0
 
 arch=$1
 out=$2
